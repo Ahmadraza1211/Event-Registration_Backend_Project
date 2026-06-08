@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 40px 20px; 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            line-height: 1.5;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 { 
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main); 
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        h2 { 
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text-main); 
+        }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: 350px 1fr; 
+            gap: 30px; 
+        }
+
+        @media(max-width: 900px) { 
+            .grid { grid-template-columns: 1fr; } 
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.03); 
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .form-group { margin-bottom: 20px; }
+        
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 500; 
+            font-size: 0.95rem; 
+            color: var(--text-main);
+        }
+
+        input { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 1.5px solid var(--border-color); 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-size: 1rem;
+            font-family: inherit;
+            width: 100%; 
+            transition: all 0.2s ease; 
+        }
+
+        button:hover { 
+            background: var(--primary-hover); 
+            transform: translateY(-1px);
+        }
+
+        button.cancel-btn { 
+            background: white; 
+            color: var(--danger);
+            border: 1.5px solid var(--danger);
+        }
+
+        button.cancel-btn:hover { 
+            background: var(--danger); 
+            color: white;
+        }
+
+        .event-card { 
+            background: var(--card-bg); 
+            border: 1.5px solid var(--border-color); 
+            border-radius: 12px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .event-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .event-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.25rem;
+            color: var(--text-main);
+        }
+
+        .event-details {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .badge { 
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            font-size: 0.85rem; 
+            font-weight: 600; 
+        }
+
+        .badge-success { background: #ecfdf5; color: #059669; }
+        .badge-danger { background: #fef2f2; color: #dc2626; }
+
+        .alert { 
+            padding: 15px 20px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            font-weight: 500; 
+            display: none; 
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .alert-success { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .alert-error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: auto;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+            background: none;
+            transform: none;
+        }
+
+        .registration-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .registration-item:last-child {
+            border-bottom: none;
+        }
+
+        .reg-user {
+            font-weight: 500;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .reg-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Event Registration</h1>
+        <div class="subtitle">Manage and discover upcoming events with ease</div>
+    </header>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="grid">
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+          
+            <div class="card">
+                <h2>Create Event</h2>
+                <form id="createEventForm">
+                    
+                    <div class="form-group">
+                        <label>Event Name</label>
+                        <input type="text" id="evtName" required placeholder="e.g. Gen-AI">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Total Seats</label>
+                        <input type="number" id="evtSeats" min="1" required placeholder="e.g. 50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Event Date</label>
+                        <input type="date" id="evtDate" required>
+                    </div>
+                    
+                    <button type="submit">Create Event</button>
+                </form>
+            </div>
+<!-- Form 2 -->
+            <div class="card">
+                <h2>Manage Registration</h2>
+                <form id="registerForm">
+                   
+                    <div class="form-group">
+                        <label>Event ID</label>
+                        <input type="number" id="regEventId" required placeholder="e.g. 1">
+                    </div>
+                   
+                   
+                    <div class="form-group">
+                        <label>User Name</label>
+                        <input type="text" id="regUserName" required placeholder="e.g. John Doe">
+                    </div>
+                   
+                   
+                    <div style="display: flex; gap: 15px;">
+                        <button type="button" onclick="submitRegistration('register')">Register Seat</button>
+                        <button type="button" class="cancel-btn" onclick="submitRegistration('cancel')">Cancel</button>
+                   
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Upcoming Events</h2>
+            <div id="eventsContainer">Loading scheduled events...</div>
+        </div>
+    </div>
+
+    <!-- Registrations Modal -->
+    <div id="registrationsModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalEventName">Event Registrations</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="registrationsList">
+                <div class="empty-state">Loading registrations...</div>
+            </div>
+        </div>
+    </div>
+
+   <script src="script.js"></script>
+</body>
+</html>

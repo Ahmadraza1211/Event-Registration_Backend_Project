@@ -1,0 +1,13 @@
+{
+  "name": "event-registration-system",
+  "version": "1.0.0",
+  "description": "Event Registration System with Race Condition Handling",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  }
+}
